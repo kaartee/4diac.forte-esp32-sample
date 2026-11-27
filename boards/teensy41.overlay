@@ -1,16 +1,70 @@
-/*
- * Copyright (c) 2022 Grant Ramsay <grant.ramsay@hotmail.com>
- *
- * SPDX-License-Identifier: Apache-2.0
- */
+#include <zephyr/dt-bindings/pwm/pwm.h>
 
 / {
+	aliases {
+		/* led0 is already aliased to green_led (Teensy Pin 13 / gpio2 3) in teensy4x.dtsi */
+		sw0 = &user_button0;
+		pwm0 = &flexpwm2_pwm0;
+		pwm1 = &flexpwm2_pwm1;
+		pwm2 = &flexpwm2_pwm2;
+		pwm3 = &flexpwm1_pwm3;
+		pwm4 = &flexpwm1_pwm0;
+		pwm5 = &flexpwm2_pwm3;
+		watchdog0 = &wdog1;
+	};
+
+	buttons {
+		compatible = "gpio-keys";
+		user_button0: button_0 {
+			gpios = <&gpio4 4 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>;
+			label = "User Button0 (Teensy Pin 2)";
+		};
+	};
+
+	zephyr,user {
+		/* Teensy 4.1 outer header GPIOs excluding D0/D1 (console), D4-D9 (PWM), D13 (led0), D14-D23 (ADC) */
+		digital-gpios = <&gpio4 5 GPIO_ACTIVE_HIGH>,   /* D3  (EMC_05) */
+				<&gpio2 0 GPIO_ACTIVE_HIGH>,   /* D10 (B0_00)  */
+				<&gpio2 2 GPIO_ACTIVE_HIGH>,   /* D11 (B0_02)  */
+				<&gpio2 1 GPIO_ACTIVE_HIGH>,   /* D12 (B0_01)  */
+				<&gpio1 12 GPIO_ACTIVE_HIGH>,  /* D24 (AD_B0_12) */
+				<&gpio1 13 GPIO_ACTIVE_HIGH>,  /* D25 (AD_B0_13) */
+				<&gpio1 30 GPIO_ACTIVE_HIGH>,  /* D26 (AD_B1_14) */
+				<&gpio1 31 GPIO_ACTIVE_HIGH>,  /* D27 (AD_B1_15) */
+				<&gpio3 18 GPIO_ACTIVE_HIGH>,  /* D28 (EMC_32) */
+				<&gpio4 31 GPIO_ACTIVE_HIGH>,  /* D29 (EMC_31) */
+				<&gpio3 23 GPIO_ACTIVE_HIGH>,  /* D30 (EMC_37) */
+				<&gpio3 22 GPIO_ACTIVE_HIGH>,  /* D31 (EMC_36) */
+				<&gpio2 12 GPIO_ACTIVE_HIGH>,  /* D32 (B0_12)  */
+				<&gpio4 7 GPIO_ACTIVE_HIGH>,   /* D33 (EMC_07) */
+				<&gpio2 15 GPIO_ACTIVE_HIGH>,  /* D34 (B1_15)  */
+				<&gpio2 14 GPIO_ACTIVE_HIGH>,  /* D35 (B1_14)  */
+				<&gpio2 18 GPIO_ACTIVE_HIGH>,  /* D36 (B1_02)  */
+				<&gpio2 19 GPIO_ACTIVE_HIGH>,  /* D37 (B1_03)  */
+				<&gpio1 28 GPIO_ACTIVE_HIGH>,  /* D38 (AD_B1_12) */
+				<&gpio1 29 GPIO_ACTIVE_HIGH>,  /* D39 (AD_B1_13) */
+				<&gpio1 20 GPIO_ACTIVE_HIGH>,  /* D40 (AD_B1_04) */
+				<&gpio1 21 GPIO_ACTIVE_HIGH>;  /* D41 (AD_B1_05) */
+
+		/* Teensy 4.1 A0..A9 (D14..D23) mapped to ADC1 hardware channels */
+		io-channels = <&adc1 7>,   /* A0 / D14 (AD_B1_02) */
+			      <&adc1 8>,   /* A1 / D15 (AD_B1_03) */
+			      <&adc1 12>,  /* A2 / D16 (AD_B1_07) */
+			      <&adc1 11>,  /* A3 / D17 (AD_B1_06) */
+			      <&adc1 6>,   /* A4 / D18 (AD_B1_01) */
+			      <&adc1 5>,   /* A5 / D19 (AD_B1_00) */
+			      <&adc1 15>,  /* A6 / D20 (AD_B1_10) */
+			      <&adc1 0>,   /* A7 / D21 (AD_B1_11) */
+			      <&adc1 13>,  /* A8 / D22 (AD_B1_08) */
+			      <&adc1 14>;  /* A9 / D23 (AD_B1_09) */
+	};
+
 	fstab {
 		compatible = "zephyr,fstab";
 		lfs1: lfs1 {
 			compatible = "zephyr,fstab,littlefs";
 			mount-point = "/lfs1";
-			partition = <&storage_partition>;
+			partition = <&lfs_partition>;
 			automount;
 			read-size = <16>;
 			prog-size = <16>;
@@ -19,44 +73,193 @@
 			block-cycles = <512>;
 		};
 	};
+};
 
-	chosen {
-		zephyr,code-partition = &slot0_partition;
+&pinctrl {
+	pinmux_flexpwm2_pwm0: pinmux_flexpwm2_pwm0 {
+		group0 {
+			pinmux = <&iomuxc_gpio_emc_06_flexpwm2_pwma0>; /* D4 */
+			drive-strength = "r0-4";
+			slew-rate = "slow";
+			nxp,speed = "100-mhz";
+		};
 	};
+
+	pinmux_flexpwm2_pwm1: pinmux_flexpwm2_pwm1 {
+		group0 {
+			pinmux = <&iomuxc_gpio_emc_08_flexpwm2_pwma1>; /* D5 */
+			drive-strength = "r0-4";
+			slew-rate = "slow";
+			nxp,speed = "100-mhz";
+		};
+	};
+
+	pinmux_flexpwm2_pwm2: pinmux_flexpwm2_pwm2 {
+		group0 {
+			pinmux = <&iomuxc_gpio_b0_10_flexpwm2_pwma2>; /* D6 */
+			drive-strength = "r0-4";
+			slew-rate = "slow";
+			nxp,speed = "100-mhz";
+		};
+	};
+
+	pinmux_flexpwm1_pwm3: pinmux_flexpwm1_pwm3 {
+		group0 {
+			pinmux = <&iomuxc_gpio_b1_01_flexpwm1_pwmb3>; /* D7 */
+			drive-strength = "r0-4";
+			slew-rate = "slow";
+			nxp,speed = "100-mhz";
+		};
+	};
+
+	pinmux_flexpwm1_pwm0: pinmux_flexpwm1_pwm0 {
+		group0 {
+			pinmux = <&iomuxc_gpio_b1_00_flexpwm1_pwma3>; /* D8 */
+			drive-strength = "r0-4";
+			slew-rate = "slow";
+			nxp,speed = "100-mhz";
+		};
+	};
+
+	pinmux_flexpwm2_pwm3: pinmux_flexpwm2_pwm3 {
+		group0 {
+			pinmux = <&iomuxc_gpio_b0_11_flexpwm2_pwmb2>; /* D9 */
+			drive-strength = "r0-4";
+			slew-rate = "slow";
+			nxp,speed = "100-mhz";
+		};
+	};
+};
+
+&adc1 {
+	status = "okay";
+	#address-cells = <1>;
+	#size-cells = <0>;
+
+	channel@0 {
+		reg = <0>;
+		zephyr,gain = "ADC_GAIN_1";
+		zephyr,reference = "ADC_REF_INTERNAL";
+		zephyr,acquisition-time = <ADC_ACQ_TIME_DEFAULT>;
+		zephyr,resolution = <12>;
+	};
+	channel@5 {
+		reg = <5>;
+		zephyr,gain = "ADC_GAIN_1";
+		zephyr,reference = "ADC_REF_INTERNAL";
+		zephyr,acquisition-time = <ADC_ACQ_TIME_DEFAULT>;
+		zephyr,resolution = <12>;
+	};
+	channel@6 {
+		reg = <6>;
+		zephyr,gain = "ADC_GAIN_1";
+		zephyr,reference = "ADC_REF_INTERNAL";
+		zephyr,acquisition-time = <ADC_ACQ_TIME_DEFAULT>;
+		zephyr,resolution = <12>;
+	};
+	channel@7 {
+		reg = <7>;
+		zephyr,gain = "ADC_GAIN_1";
+		zephyr,reference = "ADC_REF_INTERNAL";
+		zephyr,acquisition-time = <ADC_ACQ_TIME_DEFAULT>;
+		zephyr,resolution = <12>;
+	};
+	channel@8 {
+		reg = <8>;
+		zephyr,gain = "ADC_GAIN_1";
+		zephyr,reference = "ADC_REF_INTERNAL";
+		zephyr,acquisition-time = <ADC_ACQ_TIME_DEFAULT>;
+		zephyr,resolution = <12>;
+	};
+	channel@11 {
+		reg = <11>;
+		zephyr,gain = "ADC_GAIN_1";
+		zephyr,reference = "ADC_REF_INTERNAL";
+		zephyr,acquisition-time = <ADC_ACQ_TIME_DEFAULT>;
+		zephyr,resolution = <12>;
+	};
+	channel@12 {
+		reg = <12>;
+		zephyr,gain = "ADC_GAIN_1";
+		zephyr,reference = "ADC_REF_INTERNAL";
+		zephyr,acquisition-time = <ADC_ACQ_TIME_DEFAULT>;
+		zephyr,resolution = <12>;
+	};
+	channel@13 {
+		reg = <13>;
+		zephyr,gain = "ADC_GAIN_1";
+		zephyr,reference = "ADC_REF_INTERNAL";
+		zephyr,acquisition-time = <ADC_ACQ_TIME_DEFAULT>;
+		zephyr,resolution = <12>;
+	};
+	channel@14 {
+		reg = <14>;
+		zephyr,gain = "ADC_GAIN_1";
+		zephyr,reference = "ADC_REF_INTERNAL";
+		zephyr,acquisition-time = <ADC_ACQ_TIME_DEFAULT>;
+		zephyr,resolution = <12>;
+	};
+	channel@15 {
+		reg = <15>;
+		zephyr,gain = "ADC_GAIN_1";
+		zephyr,reference = "ADC_REF_INTERNAL";
+		zephyr,acquisition-time = <ADC_ACQ_TIME_DEFAULT>;
+		zephyr,resolution = <12>;
+	};
+};
+
+&flexpwm2_pwm0 {
+	status = "okay";
+	pinctrl-0 = <&pinmux_flexpwm2_pwm0>;
+	pinctrl-names = "default";
+};
+
+&flexpwm2_pwm1 {
+	status = "okay";
+	pinctrl-0 = <&pinmux_flexpwm2_pwm1>;
+	pinctrl-names = "default";
+};
+
+&flexpwm2_pwm2 {
+	status = "okay";
+	pinctrl-0 = <&pinmux_flexpwm2_pwm2>;
+	pinctrl-names = "default";
+};
+
+&flexpwm1_pwm3 {
+	status = "okay";
+	pinctrl-0 = <&pinmux_flexpwm1_pwm3 &pinmux_flexpwm1_pwm0>;
+	pinctrl-names = "default";
+};
+
+&flexpwm1_pwm0 {
+	status = "okay";
+};
+
+&flexpwm2_pwm3 {
+	status = "okay";
+	pinctrl-0 = <&pinmux_flexpwm2_pwm3>;
+	pinctrl-names = "default";
+};
+
+&wdog1 {
+	status = "okay";
 };
 
 &enet {
 	status = "okay";
 };
 
-&w25q64jvxgim {
-	status = "okay";
+&w25q64jvssiq {
 	partitions {
 		compatible = "fixed-partitions";
 		#address-cells = <1>;
 		#size-cells = <1>;
 
-		boot_partition: partition@0 {
-			label = "mcuboot";
-			reg = <0x00000000 DT_SIZE_K(128)>;
-		};
-
-		/* The MCUBoot swap-move algorithm uses the last 2 sectors
-		* of the primary slot0 for swap status and move.
-		*/
-		slot0_partition: partition@20000 {
-			label = "image-0";
-			reg = <0x00020000 (DT_SIZE_K(1980) + DT_SIZE_K(8))>;
-		};
-
-		slot1_partition: partition@211000 {
-			label = "image-1";
-			reg = <0x00211000 DT_SIZE_K(1980)>;
-		};
-
-		storage_partition: partition@400000 {
-			label = "storage";
-			reg = <0x00400000 DT_SIZE_M(8)>;
+		/* Reserve top 512 KB of 8 MB QSPI flash (0x780000..0x800000) for LittleFS */
+		lfs_partition: partition@780000 {
+			label = "lfs_storage";
+			reg = <0x00780000 0x00080000>;
 		};
 	};
 };
