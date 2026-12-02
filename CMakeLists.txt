@@ -9,6 +9,8 @@ project(forte_zephyr_app LANGUAGES C CXX)
 # Load board-specific CMake hooks (LittleFS runner args, ESP32 dram1 heap placement)
 if("${BOARD}" MATCHES "^esp32_ethernet_kit")
     include("${CMAKE_CURRENT_SOURCE_DIR}/boards/esp32_ethernet_kit_procpu.cmake")
+elseif("${BOARD}" STREQUAL "esp32c3_devkitm")
+    include("${CMAKE_CURRENT_SOURCE_DIR}/boards/esp32c3_devkitm.cmake")
 endif()
 
 target_sources(app PRIVATE src/main.cpp)
@@ -76,6 +78,7 @@ foreach(archive IN LISTS ALL_FORTE_ARCHIVES)
 endforeach()
 string(APPEND LD_CONTENT \")\\n\")
 file(WRITE \"${FORTE_LD_FILE}\" \"\${LD_CONTENT}\")
+file(TOUCH \"${FORTE_LD_FILE}\")
 ")
 
 # Select board-specific FORTE hardware I/O module
@@ -93,6 +96,7 @@ ExternalProject_Add(forte_external
     DEPENDS zephyr_generated_headers
     SOURCE_DIR "${FORTE_SOURCE_DIR}"
     BINARY_DIR "${FORTE_BINARY_DIR}"
+    BUILD_ALWAYS 1
     CMAKE_ARGS
         -G "Ninja"
         -C "${FORTE_CACHE_FILE}"
@@ -133,6 +137,7 @@ target_include_directories(app PRIVATE
 target_link_libraries(app PRIVATE
     "-Wl,--whole-archive,${FORTE_LD_FILE},--no-whole-archive"
 )
+set_property(TARGET app APPEND PROPERTY LINK_DEPENDS "${FORTE_LD_FILE}")
 
 # 5. Pack lfs_root/ into a LittleFS image matching lfs_partition or storage_partition in devicetree
 find_program(MKLITTLEFS_EXE mklittlefs)
