@@ -14,39 +14,7 @@ Next:
 west update
 ```
 
-Depending on the type of the PHY on your ESP32 board, you may have to alter the RESET_N GPIO in `zephyrproject/zephyr/boards/xtensa/esp32_ethernet_kit/board_init.c`.
-Boards, like the WT32-ETH01 with an RTL8720 PHY, use IO16 instead of IO5:
-
-`#define IP101GRI_RESET_N_PIN	16 // 5`
-
-The latest 4diac FORTE requires C++ 20 support is only available in the Zephyr 0.18 alpha SDK. Please set that up instead of the 0.17 series.
-
-Also, please modify `zephyrproject/zephyr/include/zephyr/kernel.h`:
-
-```
---- a/include/zephyr/kernel.h
-+++ b/include/zephyr/kernel.h
-@@ -6079,9 +6079,7 @@ struct k_poll_event {
- 	.state = K_POLL_STATE_NOT_READY, \
- 	.mode = _event_mode, \
- 	.unused = 0, \
--	{ \
- 		.typed_##_event_type = _event_obj, \
--	}, \
- 	}
- 
- #define K_POLL_EVENT_STATIC_INITIALIZER(_event_type, _event_mode, _event_obj, \
-@@ -6092,9 +6090,7 @@ struct k_poll_event {
- 	.state = K_POLL_STATE_NOT_READY, \
- 	.mode = _event_mode, \
- 	.unused = 0, \
--	{ \
- 		.typed_##_event_type = _event_obj, \
--	}, \
- 	}
- 
- /**
-```
+The latest 4diac FORTE requires C++ 20 support available in the Zephyr 1.0.1 SDK or later.
 
 ## HW modification
 
@@ -66,14 +34,21 @@ Steps:
 ## Building the firmware image
 
 ```
-west build -p always -b esp32_ethernet_kit/esp32/procpu --sysbuild -s forte
-```
-
-For a completely clean rebuild, we recommend you to remove the build directories explicitly before building:
+west build -p always -b wt32_eth01/esp32/procpu -d build-wt32-eth01 --sysbuild -s forte -- -DBOARD_ROOT=zephyrproject/forte
 
 ```
-zephyrproject/build
-zephyrproject/forte/lib/org.eclipse.4diac.forte/bin/
+or
+```
+west build -p always -b esp32_ethernet_kit/esp32/procpu -d build-esp32-ethkit --sysbuild -s forte -- -DBOARD_ROOT=zephyrproject/forte
+
+```
+or
+```
+west build -p always -b esp32c3_devkitm -d build-esp32c3 --sysbuild -s forte -- -DBOARD_ROOT=zephyrproject/forte
+```
+or
+```
+west build -p always -b teensy41 -d build-teensy41 -s forte -- -DBOARD_ROOT=zephyrproject/forte
 ```
 
 To download a 4diac IDE that matches the development branch of FORTE, you can find nightly development builds at:
@@ -81,4 +56,3 @@ To download a 4diac IDE that matches the development branch of FORTE, you can fi
 `https://download.eclipse.org/4diac/updates/nightly/`
 
 It is easiest to use if you download the full application archive and run the contained executable.
-

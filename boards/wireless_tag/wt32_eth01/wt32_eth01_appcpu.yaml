@@ -1,0 +1,9 @@
+identifier: wt32_eth01/esp32/appcpu
+name: Wireless-Tag WT32-ETH01 APPCPU
+type: mcu
+arch: xtensa
+toolchain:
+  - zephyr
+supported:
+  - uart
+vendor: wireless_tag

@@ -1,0 +1,12 @@
+# Wireless-Tag WT32-ETH01 board configuration
+# SPDX-License-Identifier: Apache-2.0
+
+if BOARD_WT32_ETH01_ESP32_PROCPU
+
+config ESP_SPIRAM
+	default n
+
+configdefault ETH_DRIVER
+	default y
+
+endif # BOARD_WT32_ETH01_ESP32_PROCPU

@@ -1,0 +1,17 @@
+identifier: wt32_eth01/esp32/procpu
+name: Wireless-Tag WT32-ETH01 PROCPU
+type: mcu
+arch: xtensa
+toolchain:
+  - zephyr
+supported:
+  - gpio
+  - watchdog
+  - uart
+  - nvs
+  - pwm
+  - adc
+  - crypto
+  - retained_mem
+  - netif:eth
+vendor: wireless_tag

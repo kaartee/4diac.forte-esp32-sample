@@ -1,0 +1,6 @@
+board:
+  name: wt32_eth01
+  full_name: Wireless-Tag WT32-ETH01
+  vendor: wireless_tag
+  socs:
+  - name: esp32

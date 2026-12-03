@@ -1,0 +1,7 @@
+# Wireless-Tag WT32-ETH01 board configuration
+# SPDX-License-Identifier: Apache-2.0
+
+config BOARD_WT32_ETH01
+	select SOC_ESP32
+	select SOC_ESP32_PROCPU if BOARD_WT32_ETH01_ESP32_PROCPU
+	select SOC_ESP32_APPCPU if BOARD_WT32_ETH01_ESP32_APPCPU
