@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<FBType Name="ZephyrWDT" Comment="Zephyr RTOS Hardware Watchdog Timer">
+	<Identification Standard="61499-2" Description="Zephyr RTOS Hardware Watchdog Timer">
+	</Identification>
+	<VersionInfo Version="1.0" Author="Dirk O. Kaar" Date="2026-11-27">
+	</VersionInfo>
+	<CompilerInfo packageName="eclipse4diac::io::zephyr">
+	</CompilerInfo>
+	<InterfaceList>
+		<EventInputs>
+			<Event Name="INIT" Type="Event" Comment="Initialize Watchdog Channel">
+				<With Var="QI"/>
+				<With Var="TIMEOUT"/>
+				<With Var="PAUSE_IN_DEBUG"/>
+			</Event>
+			<Event Name="REQ" Type="Event" Comment="Feed (Kick) Watchdog Timer">
+				<With Var="QI"/>
+			</Event>
+		</EventInputs>
+		<EventOutputs>
+			<Event Name="INITO" Type="Event" Comment="Initialization Confirm">
+				<With Var="QO"/>
+				<With Var="STATUS"/>
+			</Event>
+			<Event Name="CNF" Type="Event" Comment="Watchdog Feed Confirm">
+				<With Var="QO"/>
+				<With Var="STATUS"/>
+			</Event>
+		</EventOutputs>
+		<InputVars>
+			<VarDeclaration Name="QI" Type="BOOL" Comment="Event Input Qualifier"/>
+			<VarDeclaration Name="TIMEOUT" Type="TIME" Comment="Watchdog Timeout Window" InitialValue="T#2s"/>
+			<VarDeclaration Name="PAUSE_IN_DEBUG" Type="BOOL" Comment="Pause Watchdog When CPU Is Halted By Debugger" InitialValue="TRUE"/>
+		</InputVars>
+		<OutputVars>
+			<VarDeclaration Name="QO" Type="BOOL" Comment="Event Output Qualifier"/>
+			<VarDeclaration Name="STATUS" Type="STRING" Comment="Watchdog Status"/>
+		</OutputVars>
+	</InterfaceList>
+</FBType>

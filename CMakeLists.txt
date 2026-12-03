@@ -6,13 +6,9 @@ cmake_minimum_required(VERSION 4.5)
 find_package(Zephyr REQUIRED HINTS $ENV{ZEPHYR_BASE})
 project(forte_zephyr_app LANGUAGES C CXX)
 
-# Load board-specific CMake hooks (LittleFS runner args, ESP32 dram1 heap placement)
-if("${BOARD}" STREQUAL "esp32_ethernet_kit")
-    include("${CMAKE_CURRENT_SOURCE_DIR}/boards/esp32_ethernet_kit_procpu.cmake")
-elseif("${BOARD}" STREQUAL "wt32_eth01")
+# Load board-specific CMake hooks (ESP32 dram1 heap placement when Wi-Fi & BT are disabled)
+if("${BOARD}" STREQUAL "wt32_eth01")
     include("${CMAKE_CURRENT_SOURCE_DIR}/boards/wt32_eth01_procpu.cmake")
-elseif("${BOARD}" STREQUAL "esp32c3_devkitm")
-    include("${CMAKE_CURRENT_SOURCE_DIR}/boards/esp32c3_devkitm.cmake")
 endif()
 
 target_sources(app PRIVATE src/main.cpp)
@@ -83,16 +79,6 @@ file(WRITE \"${FORTE_LD_FILE}\" \"\${LD_CONTENT}\")
 file(TOUCH \"${FORTE_LD_FILE}\")
 ")
 
-# Select board-specific FORTE hardware I/O module
-set(FORTE_BOARD_MODULE_ARGS "")
-if("${BOARD}" STREQUAL "esp32_ethernet_kit" OR "${BOARD}" STREQUAL "wt32_eth01")
-    list(APPEND FORTE_BOARD_MODULE_ARGS -DFORTE_MODULE_ESP32ETHERNETKIT=ON)
-elseif("${BOARD}" STREQUAL "esp32c3_devkitm")
-    list(APPEND FORTE_BOARD_MODULE_ARGS -DFORTE_MODULE_ESP32C3DEVKITM=ON)
-elseif("${BOARD}" STREQUAL "teensy41")
-    list(APPEND FORTE_BOARD_MODULE_ARGS -DFORTE_MODULE_TEENSY41=ON)
-endif()
-
 # 4. Build FORTE and collect all generated .a archives right after compilation
 ExternalProject_Add(forte_external
     DEPENDS zephyr_generated_headers
@@ -114,7 +100,10 @@ ExternalProject_Add(forte_external
         -DFORTE_MODULE_CONVERT=OFF
         -DFORTE_MODULE_IEC61131=ON
         -DFORTE_MODULE_ZEPHYR=ON
-        ${FORTE_BOARD_MODULE_ARGS}
+        -DFORTE_ZEPHYR_BASE=${ZEPHYR_BASE}
+        -DFORTE_ZEPHYR_EDT_PICKLE=${CMAKE_BINARY_DIR}/zephyr/edt.pickle
+        -DFORTE_ZEPHYR_BOARD=${BOARD}
+        "-DFORTE_ZEPHYR_FBT_OUTPUT_DIR=${CMAKE_CURRENT_SOURCE_DIR}/Type Library"
         -DFORTE_IO=ON
     BUILD_COMMAND ${CMAKE_COMMAND} --build <BINARY_DIR>
           COMMAND ${CMAKE_COMMAND} -P "${FORTE_COLLECT_SCRIPT}"
@@ -139,7 +128,12 @@ target_include_directories(app PRIVATE
 target_link_libraries(app PRIVATE
     "-Wl,--whole-archive,${FORTE_LD_FILE},--no-whole-archive"
 )
-set_property(TARGET app APPEND PROPERTY LINK_DEPENDS "${FORTE_LD_FILE}")
+set_property(GLOBAL APPEND PROPERTY ZEPHYR_FINAL_LINK_DEPENDS "${FORTE_LD_FILE}")
+foreach(zephyr_exe IN ITEMS zephyr_pre0 zephyr_final)
+    if(TARGET ${zephyr_exe})
+        set_property(TARGET ${zephyr_exe} APPEND PROPERTY LINK_DEPENDS "${FORTE_LD_FILE}")
+    endif()
+endforeach()
 
 # 5. Pack lfs_root/ into a LittleFS image matching lfs_partition or storage_partition in devicetree
 find_program(MKLITTLEFS_EXE mklittlefs)
@@ -185,6 +179,28 @@ if(LFS_PACKER_AVAILABLE AND EXISTS "${LFS_ROOT_DIR}" AND STORAGE_PART_SIZE)
         )
     endif()
     add_custom_target(littlefs_image ALL DEPENDS "${LFS_BIN_FILE}")
+
+    if("${BOARD}" STREQUAL "teensy41" AND STORAGE_PART_ADDR)
+        set(MERGED_HEX_FILE "${CMAKE_CURRENT_BINARY_DIR}/zephyr/zephyr_with_lfs.hex")
+        dt_reg_addr(FLASH_BASE_ADDR PATH "/soc/spi@402a8000/flash@0")
+        if(NOT FLASH_BASE_ADDR)
+            set(FLASH_BASE_ADDR 0x60000000)
+        endif()
+        add_custom_command(
+            OUTPUT "${MERGED_HEX_FILE}"
+            COMMAND "${PYTHON_EXECUTABLE}" -c
+                "import sys; from intelhex import IntelHex; ih=IntelHex(sys.argv[1]); lfs=IntelHex(); lfs.loadbin(sys.argv[2], offset=int(sys.argv[3],0)+int(sys.argv[4],0)); ih.merge(lfs, overlap='replace'); ih.write_hex_file(sys.argv[5])"
+                "${CMAKE_CURRENT_BINARY_DIR}/zephyr/zephyr.hex"
+                "${LFS_BIN_FILE}"
+                "${FLASH_BASE_ADDR}"
+                "${STORAGE_PART_ADDR}"
+                "${MERGED_HEX_FILE}"
+            DEPENDS zephyr_final "${LFS_BIN_FILE}"
+            COMMENT "Merging ${LFS_BIN_FILE} into ${MERGED_HEX_FILE} for Teensy 4.1"
+        )
+        add_custom_target(teensy_merged_hex ALL DEPENDS "${MERGED_HEX_FILE}")
+        board_finalize_runner_args(teensy "--hex-file=${MERGED_HEX_FILE}")
+    endif()
 elseif(EXISTS "${LFS_ROOT_DIR}" AND NOT LFS_PACKER_AVAILABLE)
     message(WARNING "Neither mklittlefs nor Python littlefs module found; skipping ${LFS_BIN_FILE} generation")
 endif()

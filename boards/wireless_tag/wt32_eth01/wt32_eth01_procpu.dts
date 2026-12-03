@@ -30,7 +30,7 @@
 		compatible = "regulator-fixed";
 		regulator-name = "wt32-phy-pwr";
 		enable-gpios = <&gpio0 16 GPIO_ACTIVE_HIGH>;
-		startup-delay-us = <25000>;
+		startup-delay-us = <50000>;
 		regulator-boot-on;
 	};
 };
