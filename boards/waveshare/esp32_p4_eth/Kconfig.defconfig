@@ -1,0 +1,11 @@
+# Waveshare ESP32-P4-ETH board default configuration
+
+# Copyright (c) 2026 KT Elektronik GmbH
+# SPDX-License-Identifier: Apache-2.0
+
+if BOARD_ESP32_P4_ETH_ESP32P4_HPCORE
+
+configdefault ETH_DRIVER
+	default y
+
+endif # BOARD_ESP32_P4_ETH_ESP32P4_HPCORE

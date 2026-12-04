@@ -1,6 +1,6 @@
 # Eclipse 4diac FORTE on Zephyr RTOS
 
-This is an example project that builds without modification for wired Ethernet, Wi-Fi, and ARM Cortex-M7 boards running Zephyr RTOS, including Wireless-Tag WT32-ETH01, LILYGO T-INTERNET-POE, Espressif ESP32-Ethernet-Kit, Espressif ESP32-C3-DevKitM-1, and PJRC Teensy 4.1.
+This is an example project that builds without modification for wired Ethernet, Wi-Fi, and ARM Cortex-M7 boards running Zephyr RTOS, including Wireless-Tag WT32-ETH01, LILYGO T-INTERNET-POE, Espressif ESP32-Ethernet-Kit, Espressif ESP32-C3-DevKitM-1, Waveshare ESP32-P4-ETH, and PJRC Teensy 4.1.
 
 Setup Zephyr (release 4.5 or later) according to the [Zephyr Getting Started Guide](https://zephyrproject.org).
 
@@ -32,7 +32,7 @@ Connect `IO16_OSC_EN` (`EN` of `OSC50MHZ`) to `nRST` of the LAN8720A PHY:
 
 ## Building the firmware image
 
-Run the following commands from inside `zephyrproject/` (note that `-DBOARD_ROOT` only needs to be passed for out-of-tree boards `wt32_eth01`):
+Run the following commands from inside `zephyrproject/` (note that `-DBOARD_ROOT` only needs to be passed for out-of-tree boards `wt32_eth01` and `esp32_p4_eth`):
 
 * **WT32-ETH01:**
   ```sh
@@ -45,6 +45,10 @@ Run the following commands from inside `zephyrproject/` (note that `-DBOARD_ROOT
 * **ESP32-C3-DevKitM-1:**
   ```sh
   west build -p always -b esp32c3_devkitm -d build-esp32c3 --sysbuild -s 4diac.forte-esp32-sample
+  ```
+* **Waveshare ESP32-P4-ETH:**
+  ```sh
+  west build -p always -b esp32_p4_eth/esp32p4/hpcore -d build-esp32p4 --sysbuild -s 4diac.forte-esp32-sample -- -DBOARD_ROOT=4diac.forte-esp32-sample
   ```
 * **Teensy 4.1:**
   ```sh
