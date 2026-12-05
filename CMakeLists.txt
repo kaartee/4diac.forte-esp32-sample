@@ -79,6 +79,9 @@ file(WRITE \"${FORTE_LD_FILE}\" \"\${LD_CONTENT}\")
 file(TOUCH \"${FORTE_LD_FILE}\")
 ")
 
+# Optional override for the generated IEC 61499 I/O FB type name (defaults to ZephyrIO_<BOARD>)
+set(FORTE_ZEPHYR_IO_FB_NAME "" CACHE STRING "Override generated IEC 61499 I/O FB type name")
+
 # 4. Build FORTE and collect all generated .a archives right after compilation
 ExternalProject_Add(forte_external
     DEPENDS zephyr_generated_headers
@@ -104,6 +107,7 @@ ExternalProject_Add(forte_external
         -DFORTE_ZEPHYR_EDT_PICKLE=${CMAKE_BINARY_DIR}/zephyr/edt.pickle
         -DFORTE_ZEPHYR_BOARD=${BOARD}
         "-DFORTE_ZEPHYR_FBT_OUTPUT_DIR=${CMAKE_CURRENT_SOURCE_DIR}/Type Library"
+        "-DFORTE_ZEPHYR_IO_FB_NAME=${FORTE_ZEPHYR_IO_FB_NAME}"
         -DFORTE_IO=ON
     BUILD_COMMAND ${CMAKE_COMMAND} --build <BINARY_DIR>
           COMMAND ${CMAKE_COMMAND} -P "${FORTE_COLLECT_SCRIPT}"

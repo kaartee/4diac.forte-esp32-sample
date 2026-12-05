@@ -3,6 +3,7 @@
 # SPDX-License-Identifier: EPL-2.0
 """
 Cross-board serial console monitor for Zephyr applications.
+Accepts either a positional <build_dir> or -d/--build-dir <build_dir>.
 Auto-detects build directory, serial port (skipping FT2232 JTAG ports), and baud rate.
 Supports Ctrl+R to reset target and Ctrl+C to exit.
 """
@@ -38,12 +39,13 @@ def reset_target(ser, is_esp32: bool) -> None:
 def main() -> int:
     ap = argparse.ArgumentParser(description="Serial console monitor for Zephyr")
     ap.add_argument("build_dir", nargs="?", default=None, help="Build directory path")
+    ap.add_argument("-d", "--build-dir", dest="build_dir_opt", default=None, help="Build directory path")
     ap.add_argument("-p", "--port", default=None, help="Serial port (auto-detected if omitted)")
     ap.add_argument("-b", "--baud", type=int, default=None, help="Baud rate (from .config if omitted)")
     ap.add_argument("--no-reset", action="store_true", help="Do not reset target on connect")
     args = ap.parse_args()
 
-    build_dir = resolve_build_dir(args.build_dir)
+    build_dir = resolve_build_dir(args.build_dir_opt or args.build_dir)
     if build_dir is None:
         return 1
 

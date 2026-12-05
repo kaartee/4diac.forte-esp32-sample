@@ -3,6 +3,7 @@
 # SPDX-License-Identifier: EPL-2.0
 """
 Flash Zephyr firmware (and LittleFS partition image if present) for any build directory.
+Accepts either a positional <build_dir> or -d/--build-dir <build_dir>.
 Auto-detects the target COM port on Espressif boards when -p/--port is omitted.
 Passes --no-rebuild to west flash by default for fast flashing; pass --rebuild to rebuild first.
 """
@@ -46,12 +47,13 @@ def find_storage_offset(zephyr_dts: Path) -> str | None:
 def main() -> int:
     ap = argparse.ArgumentParser(description="Flash Zephyr firmware and LittleFS image")
     ap.add_argument("build_dir", nargs="?", default=None, help="Build directory path")
+    ap.add_argument("-d", "--build-dir", dest="build_dir_opt", default=None, help="Build directory path")
     ap.add_argument("-p", "--port", default=None, help="Serial port (auto-detected if omitted)")
     ap.add_argument("--no-lfs", action="store_true", help="Skip flashing littlefs.bin")
     ap.add_argument("--rebuild", action="store_true", help="Allow west flash to rebuild before flashing")
     args, extra = ap.parse_known_args()
 
-    build_dir = resolve_build_dir(args.build_dir)
+    build_dir = resolve_build_dir(args.build_dir_opt or args.build_dir)
     if build_dir is None:
         return 1
 
