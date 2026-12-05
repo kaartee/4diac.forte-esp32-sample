@@ -3,6 +3,7 @@
 # SPDX-License-Identifier: EPL-2.0
 """
 Cross-board serial console monitor for Zephyr applications.
+Accepts either a positional <build_dir> or -d/--build-dir <build_dir>.
 Auto-detects build directory, serial port (skipping FT2232 JTAG ports), and baud rate.
 Supports Ctrl+R to reset target and Ctrl+C to exit.
 """
@@ -12,7 +13,6 @@ import os
 import sys
 import threading
 import time
-from pathlib import Path
 
 from zephyr_board_utils import (
     detect_serial_port,
@@ -21,6 +21,16 @@ from zephyr_board_utils import (
     release_port_lines,
     resolve_build_dir,
 )
+
+_WIN_EXT_KEY_MAP = {
+    b"H": b"\x1b[A",   # Up
+    b"P": b"\x1b[B",   # Down
+    b"M": b"\x1b[C",   # Right
+    b"K": b"\x1b[D",   # Left
+    b"G": b"\x1b[H",   # Home
+    b"O": b"\x1b[F",   # End
+    b"S": b"\x1b[3~",  # Delete
+}
 
 
 def reset_target(ser, is_esp32: bool) -> None:
@@ -38,12 +48,13 @@ def reset_target(ser, is_esp32: bool) -> None:
 def main() -> int:
     ap = argparse.ArgumentParser(description="Serial console monitor for Zephyr")
     ap.add_argument("build_dir", nargs="?", default=None, help="Build directory path")
+    ap.add_argument("-d", "--build-dir", dest="build_dir_opt", default=None, help="Build directory path")
     ap.add_argument("-p", "--port", default=None, help="Serial port (auto-detected if omitted)")
-    ap.add_argument("-b", "--baud", type=int, default=None, help="Baud rate (from .config if omitted)")
+    ap.add_argument("-b", "--baud", type=int, default=115200, help="Baud rate (default: 115200)")
     ap.add_argument("--no-reset", action="store_true", help="Do not reset target on connect")
     args = ap.parse_args()
 
-    build_dir = resolve_build_dir(args.build_dir)
+    build_dir = resolve_build_dir(args.build_dir_opt or args.build_dir)
     if build_dir is None:
         return 1
 
@@ -54,7 +65,7 @@ def main() -> int:
 
     cfg = parse_config(app_dir)
     is_esp32 = cfg.get("CONFIG_SOC_FAMILY_ESPRESSIF_ESP32") == "y"
-    baud = args.baud or int(cfg.get("CONFIG_UART_CONSOLE_ON_DEV_NAME_BAUD", 115200))
+    baud = args.baud
 
     port = args.port or detect_serial_port(cfg)
     if not port:
@@ -74,7 +85,15 @@ def main() -> int:
     print(f"Monitoring {port} @ {baud} baud (ELF: {elf_path})")
     print("Press Ctrl+C to exit monitor (Ctrl+R to reset target).")
 
-    ser = serial.Serial(port, baudrate=baud, timeout=0.05)
+    ser = serial.Serial()
+    ser.port = port
+    ser.baudrate = baud
+    ser.timeout = 0.05
+    if is_esp32:
+        ser.dtr = False
+        ser.rts = False
+    ser.open()
+
     stop_event = threading.Event()
 
     def reader() -> None:
@@ -108,7 +127,10 @@ def main() -> int:
                         reset_target(ser, is_esp32)
                         continue
                     if ch in (b"\x00", b"\xe0") and msvcrt.kbhit():
-                        msvcrt.getch()
+                        ext = msvcrt.getch()
+                        seq = _WIN_EXT_KEY_MAP.get(ext)
+                        if seq:
+                            ser.write(seq)
                         continue
                     ser.write(ch)
                 else:

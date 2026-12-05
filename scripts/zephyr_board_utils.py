@@ -87,9 +87,14 @@ def release_port_lines(port: str | None) -> None:
     try:
         import serial
 
-        with serial.Serial(port, baudrate=115200, timeout=0.05) as ser:
-            ser.dtr = False
-            ser.rts = False
+        ser = serial.Serial()
+        ser.port = port
+        ser.baudrate = 115200
+        ser.timeout = 0.05
+        ser.dtr = False
+        ser.rts = False
+        ser.open()
+        ser.close()
         time.sleep(0.15)
     except Exception:
         pass
@@ -109,7 +114,7 @@ def detect_serial_port(cfg: dict[str, str]) -> str | None:
     if not ports:
         return None
 
-    # Dual-channel FT2232 (VID 0x0403, PID 0x6010, e.g. Espressif ESP-Prog):
+    # Dual-channel FT2232 (VID 0x0403, PID 0x6010, e.g. Espressif ESP-Prog / ESP32-Ethernet-Kit):
     # Channel A (index 0) is JTAG; Channel B (index 1) is UART + auto-reset.
     ft2232_groups: dict[str | None, list] = {}
     for p in ports:
@@ -153,14 +158,15 @@ def detect_serial_port(cfg: dict[str, str]) -> str | None:
     )
 
     preferred_rank = 0 if is_native_usb_soc else 1
-    preferred = [p for p in ports if port_rank(p)[0] == preferred_rank]
-    if preferred:
-        if len(preferred) > 1:
-            print(
-                f"Multiple candidate ports for {expected_soc}: "
-                + ", ".join(f"{p.device} ({p.description})" for p in preferred)
-                + f"; selecting {preferred[0].device} (use -p to override)"
-            )
-        return preferred[0].device
+    for rank in (preferred_rank, 1 - preferred_rank):
+        candidates = [p for p in ports if port_rank(p)[0] == rank]
+        if candidates:
+            if len(candidates) > 1:
+                print(
+                    f"Multiple candidate ports for {expected_soc}: "
+                    + ", ".join(f"{p.device} ({p.description})" for p in candidates)
+                    + f"; selecting {candidates[0].device} (use -p to override)"
+                )
+            return candidates[0].device
 
     return None

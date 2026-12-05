@@ -32,7 +32,7 @@ BLINKY_RES;<Request ID="41" Action="CREATE"><Connection Source="BlinkyIOApp.PWM0
 BLINKY_RES;<Request ID="42" Action="CREATE"><Connection Source="BlinkyIOApp.CYCLE.EO" Destination="BlinkyIOApp.ZephyrWDT.REQ" /></Request>
 BLINKY_RES;<Request ID="43" Action="START"/>
 ;<Request ID="44" Action="CREATE"><FB Name="IO_CONFIG_RES" Type="iec61499::system::EMB_RES" /></Request>
-IO_CONFIG_RES;<Request ID="45" Action="CREATE"><FB Name="Esp32IO" Type="eclipse4diac::io::zephyr::ZephyrIO" /></Request>
+IO_CONFIG_RES;<Request ID="45" Action="CREATE"><FB Name="Esp32IO" Type="eclipse4diac::io::zephyr::ZephyrIO_wt32_eth01" /></Request>
 IO_CONFIG_RES;<Request ID="46" Action="WRITE"><Connection Source="TRUE" Destination="Esp32IO.QI" /></Request>
 IO_CONFIG_RES;<Request ID="47" Action="WRITE"><Connection Source="&apos;BlinkyIOApp.LED0_OUT&apos;" Destination="Esp32IO.LED0" /></Request>
 IO_CONFIG_RES;<Request ID="48" Action="WRITE"><Connection Source="&apos;BlinkyIOApp.SW0_IN&apos;" Destination="Esp32IO.SW0" /></Request>
