@@ -6,11 +6,6 @@ cmake_minimum_required(VERSION 4.5)
 find_package(Zephyr REQUIRED HINTS $ENV{ZEPHYR_BASE})
 project(forte_zephyr_app LANGUAGES C CXX)
 
-# Load board-specific CMake hooks (ESP32 dram1 heap placement when Wi-Fi & BT are disabled)
-if("${BOARD}" STREQUAL "wt32_eth01")
-    include("${CMAKE_CURRENT_SOURCE_DIR}/boards/wt32_eth01_procpu.cmake")
-endif()
-
 target_sources(app PRIVATE src/main.cpp)
 
 include(ExternalProject)

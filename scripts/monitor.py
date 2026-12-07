@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: EPL-2.0
 """
 Cross-board serial console monitor for Zephyr applications.
-Accepts either a positional <build_dir> or -d/--build-dir <build_dir>.
+Accepts either a positional <build_dir>, -d/--build-dir <build_dir>, or -p/--port <PORT>.
 Auto-detects build directory, serial port (skipping FT2232 JTAG ports), and baud rate.
 Supports Ctrl+R to reset target and Ctrl+C to exit.
 """
@@ -52,19 +52,24 @@ def main() -> int:
     ap.add_argument("-p", "--port", default=None, help="Serial port (auto-detected if omitted)")
     ap.add_argument("-b", "--baud", type=int, default=115200, help="Baud rate (default: 115200)")
     ap.add_argument("--no-reset", action="store_true", help="Do not reset target on connect")
+    ap.add_argument("--no-esp32", action="store_true", help="Disable ESP32 DTR/RTS reset/line handling when -p is used without build_dir")
     args = ap.parse_args()
 
-    build_dir = resolve_build_dir(args.build_dir_opt or args.build_dir)
-    if build_dir is None:
+    explicit_build = args.build_dir_opt or args.build_dir
+    build_dir = resolve_build_dir(explicit_build) if (explicit_build or not args.port) else None
+    if build_dir is None and not args.port:
         return 1
 
-    app_dir = find_app_build_dir(build_dir)
-    if app_dir is None:
+    app_dir = find_app_build_dir(build_dir) if build_dir is not None else None
+    if build_dir is not None and app_dir is None:
         print(f"Error: could not find Zephyr app build under {build_dir}", file=sys.stderr)
         return 1
 
-    cfg = parse_config(app_dir)
-    is_esp32 = cfg.get("CONFIG_SOC_FAMILY_ESPRESSIF_ESP32") == "y"
+    cfg = parse_config(app_dir) if app_dir is not None else {}
+    if cfg:
+        is_esp32 = cfg.get("CONFIG_SOC_FAMILY_ESPRESSIF_ESP32") == "y"
+    else:
+        is_esp32 = not args.no_esp32
     baud = args.baud
 
     port = args.port or detect_serial_port(cfg)
@@ -81,8 +86,8 @@ def main() -> int:
     if is_esp32:
         release_port_lines(port)
 
-    elf_path = app_dir / "zephyr" / "zephyr.elf"
-    print(f"Monitoring {port} @ {baud} baud (ELF: {elf_path})")
+    elf_info = f" (ELF: {app_dir / 'zephyr' / 'zephyr.elf'})" if app_dir is not None else ""
+    print(f"Monitoring {port} @ {baud} baud{elf_info}")
     print("Press Ctrl+C to exit monitor (Ctrl+R to reset target).")
 
     ser = serial.Serial()
