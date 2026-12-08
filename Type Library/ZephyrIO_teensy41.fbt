@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<FBType Name="ZephyrIO_teensy41" Comment="Auto-generated Zephyr Hardware I/O Configuration (teensy41)">
+	<Identification Standard="61499-2" Description="Auto-generated Zephyr Hardware I/O Configuration (teensy41)">
+	</Identification>
+	<VersionInfo Version="1.0" Author="generate_zephyr_io.py" Date="2026-12-10">
+	</VersionInfo>
+	<CompilerInfo packageName="eclipse4diac::io::zephyr">
+	</CompilerInfo>
+	<InterfaceList>
+		<EventInputs>
+			<Event Name="INIT" Type="Event" Comment="Service Initialization">
+				<With Var="QI"/>
+				<With Var="LED0"/>
+				<With Var="SW0"/>
+				<With Var="D5"/>
+				<With Var="D0"/>
+				<With Var="D2"/>
+				<With Var="D1"/>
+				<With Var="D12"/>
+				<With Var="D13"/>
+				<With Var="D30"/>
+				<With Var="D31"/>
+				<With Var="D18"/>
+				<With Var="DIO9"/>
+				<With Var="D23"/>
+				<With Var="D22"/>
+				<With Var="DIO12"/>
+				<With Var="D7"/>
+				<With Var="D15"/>
+				<With Var="D14"/>
+				<With Var="DIO16"/>
+				<With Var="D19"/>
+				<With Var="D28"/>
+				<With Var="D29"/>
+				<With Var="D20"/>
+				<With Var="D21"/>
+				<With Var="ADC_CH_0"/>
+				<With Var="ADC_CH_1"/>
+				<With Var="ADC_CH_2"/>
+				<With Var="ADC_CH_3"/>
+				<With Var="ADC_CH_4"/>
+				<With Var="ADC_CH_5"/>
+				<With Var="ADC_CH_6"/>
+				<With Var="ADC_CH_7"/>
+				<With Var="ADC_CH_8"/>
+				<With Var="ADC_CH_9"/>
+				<With Var="PWM0"/>
+				<With Var="PWM1"/>
+				<With Var="PWM2"/>
+				<With Var="PWM3"/>
+				<With Var="PWM4"/>
+				<With Var="PWM5"/>
+				<With Var="UpdateInterval"/>
+			</Event>
+		</EventInputs>
+		<EventOutputs>
+			<Event Name="INITO" Type="Event" Comment="Initialization Confirm">
+				<With Var="QO"/>
+				<With Var="STATUS"/>
+			</Event>
+			<Event Name="IND" Type="Event" Comment="Indication from Resource">
+				<With Var="QO"/>
+				<With Var="STATUS"/>
+			</Event>
+		</EventOutputs>
+		<InputVars>
+			<VarDeclaration Name="QI" Type="BOOL" Comment="Event Input Qualifier"/>
+			<VarDeclaration Name="LED0" Type="STRING" Comment="Digital Output (User LED Pin 13)"/>
+			<VarDeclaration Name="SW0" Type="STRING" Comment="Digital Input (User Button0 (Teensy Pin 2))"/>
+			<VarDeclaration Name="D5" Type="STRING" Comment="Digital I/O (gpio@401c4000 pin 5)"/>
+			<VarDeclaration Name="D0" Type="STRING" Comment="Digital I/O (gpio@401bc000 pin 0)"/>
+			<VarDeclaration Name="D2" Type="STRING" Comment="Digital I/O (gpio@401bc000 pin 2)"/>
+			<VarDeclaration Name="D1" Type="STRING" Comment="Digital I/O (gpio@401bc000 pin 1)"/>
+			<VarDeclaration Name="D12" Type="STRING" Comment="Digital I/O (gpio@401b8000 pin 12)"/>
+			<VarDeclaration Name="D13" Type="STRING" Comment="Digital I/O (gpio@401b8000 pin 13)"/>
+			<VarDeclaration Name="D30" Type="STRING" Comment="Digital I/O (gpio@401b8000 pin 30)"/>
+			<VarDeclaration Name="D31" Type="STRING" Comment="Digital I/O (gpio@401b8000 pin 31)"/>
+			<VarDeclaration Name="D18" Type="STRING" Comment="Digital I/O (gpio@401c0000 pin 18)"/>
+			<VarDeclaration Name="DIO9" Type="STRING" Comment="Digital I/O (gpio@401c4000 pin 31)"/>
+			<VarDeclaration Name="D23" Type="STRING" Comment="Digital I/O (gpio@401c0000 pin 23)"/>
+			<VarDeclaration Name="D22" Type="STRING" Comment="Digital I/O (gpio@401c0000 pin 22)"/>
+			<VarDeclaration Name="DIO12" Type="STRING" Comment="Digital I/O (gpio@401bc000 pin 12)"/>
+			<VarDeclaration Name="D7" Type="STRING" Comment="Digital I/O (gpio@401c4000 pin 7)"/>
+			<VarDeclaration Name="D15" Type="STRING" Comment="Digital I/O (gpio@401bc000 pin 15)"/>
+			<VarDeclaration Name="D14" Type="STRING" Comment="Digital I/O (gpio@401bc000 pin 14)"/>
+			<VarDeclaration Name="DIO16" Type="STRING" Comment="Digital I/O (gpio@401bc000 pin 18)"/>
+			<VarDeclaration Name="D19" Type="STRING" Comment="Digital I/O (gpio@401bc000 pin 19)"/>
+			<VarDeclaration Name="D28" Type="STRING" Comment="Digital I/O (gpio@401b8000 pin 28)"/>
+			<VarDeclaration Name="D29" Type="STRING" Comment="Digital I/O (gpio@401b8000 pin 29)"/>
+			<VarDeclaration Name="D20" Type="STRING" Comment="Digital I/O (gpio@401b8000 pin 20)"/>
+			<VarDeclaration Name="D21" Type="STRING" Comment="Digital I/O (gpio@401b8000 pin 21)"/>
+			<VarDeclaration Name="ADC_CH_0" Type="STRING" Comment="Analog Input (adc@400c4000 ch 7)"/>
+			<VarDeclaration Name="ADC_CH_1" Type="STRING" Comment="Analog Input (adc@400c4000 ch 8)"/>
+			<VarDeclaration Name="ADC_CH_2" Type="STRING" Comment="Analog Input (adc@400c4000 ch 12)"/>
+			<VarDeclaration Name="ADC_CH_3" Type="STRING" Comment="Analog Input (adc@400c4000 ch 11)"/>
+			<VarDeclaration Name="ADC_CH_4" Type="STRING" Comment="Analog Input (adc@400c4000 ch 6)"/>
+			<VarDeclaration Name="ADC_CH_5" Type="STRING" Comment="Analog Input (adc@400c4000 ch 5)"/>
+			<VarDeclaration Name="ADC_CH_6" Type="STRING" Comment="Analog Input (adc@400c4000 ch 15)"/>
+			<VarDeclaration Name="ADC_CH_7" Type="STRING" Comment="Analog Input (adc@400c4000 ch 0)"/>
+			<VarDeclaration Name="ADC_CH_8" Type="STRING" Comment="Analog Input (adc@400c4000 ch 13)"/>
+			<VarDeclaration Name="ADC_CH_9" Type="STRING" Comment="Analog Input (adc@400c4000 ch 14)"/>
+			<VarDeclaration Name="PWM0" Type="STRING" Comment="PWM Output (pwm0 -&gt; pwm_d4)"/>
+			<VarDeclaration Name="PWM1" Type="STRING" Comment="PWM Output (pwm1 -&gt; pwm_d5)"/>
+			<VarDeclaration Name="PWM2" Type="STRING" Comment="PWM Output (pwm2 -&gt; pwm_d6)"/>
+			<VarDeclaration Name="PWM3" Type="STRING" Comment="PWM Output (pwm3 -&gt; pwm_d7)"/>
+			<VarDeclaration Name="PWM4" Type="STRING" Comment="PWM Output (pwm4 -&gt; pwm_d8)"/>
+			<VarDeclaration Name="PWM5" Type="STRING" Comment="PWM Output (pwm5 -&gt; pwm_d9)"/>
+			<VarDeclaration Name="UpdateInterval" Type="TIME" Comment="Poll Interval for Analog Inputs" InitialValue="T#40ms"/>
+		</InputVars>
+		<OutputVars>
+			<VarDeclaration Name="QO" Type="BOOL" Comment="Event Output Qualifier"/>
+			<VarDeclaration Name="STATUS" Type="STRING" Comment="Service Status"/>
+		</OutputVars>
+	</InterfaceList>
+</FBType>

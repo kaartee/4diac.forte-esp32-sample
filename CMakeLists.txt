@@ -8,6 +8,17 @@ project(forte_zephyr_app LANGUAGES C CXX)
 
 target_sources(app PRIVATE src/main.cpp)
 
+if(CONFIG_SOC_SERIES_ESP32 AND CONFIG_ESP32_REGION_1_NOINIT)
+  zephyr_linker_sources(SECTIONS boards/wt32_eth01_dram1.ld)
+  target_sources(app PRIVATE boards/esp32_dram1_heap.c)
+  zephyr_ld_options(
+    -Wl,--wrap=malloc
+    -Wl,--wrap=calloc
+    -Wl,--wrap=realloc
+    -Wl,--wrap=free
+  )
+endif()
+
 include(ExternalProject)
 
 set(FORTE_SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/lib/org.eclipse.4diac.forte")
