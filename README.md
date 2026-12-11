@@ -77,7 +77,7 @@ If `4diac.forte-esp32-sample/lfs_root/` exists (and either `mklittlefs` or Pytho
   ```sh
   python 4diac.forte-esp32-sample/scripts/flash.py build-wt32-eth01 -p <PORT>
   ```
-* **Teensy 4.1 (flashes merged `zephyr_with_lfs.hex`):**
+* **Teensy 4.1 (triggers 1200-baud HalfKay bootloader entry automatically and flashes merged `zephyr_with_lfs.hex`):**
   ```sh
   python 4diac.forte-esp32-sample/scripts/flash.py build-teensy41
   ```
@@ -120,6 +120,6 @@ wifi cred delete "<SSID>"
 
 To download a 4diac IDE that matches the development branch of FORTE, you can find nightly development builds at:
 
-`https://eclipse.org`
+`https://eclipse.dev/4diac/`
 
 It is easiest to use if you download the full application archive and run the contained executable.

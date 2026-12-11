@@ -12,6 +12,7 @@ from pathlib import Path
 ESPRESSIF_VID = 0x303A
 UART_BRIDGE_VIDS = {0x10C4, 0x1A86, 0x0403}
 TEENSY_VID = 0x16C0
+ZEPHYR_USB_VID = 0x2FE3
 
 
 def resolve_build_dir(arg: str | None) -> Path | None:
@@ -131,9 +132,16 @@ def detect_serial_port(cfg: dict[str, str]) -> str | None:
         return None
 
     if not is_esp32:
-        teensy = [p for p in ports if p.vid == TEENSY_VID]
-        if teensy:
-            return teensy[0].device
+        expected_vids = {TEENSY_VID, ZEPHYR_USB_VID}
+        cfg_vid = cfg.get("CONFIG_USBD_VID")
+        if cfg_vid:
+            try:
+                expected_vids.add(int(cfg_vid, 0))
+            except ValueError:
+                pass
+        matching = [p for p in ports if p.vid in expected_vids]
+        if matching:
+            return matching[0].device
         usb_ports = [p for p in ports if p.vid is not None]
         if len(usb_ports) == 1:
             return usb_ports[0].device
@@ -169,4 +177,18 @@ def detect_serial_port(cfg: dict[str, str]) -> str | None:
                 )
             return candidates[0].device
 
+    return None
+
+
+def wait_for_serial_port(cfg: dict[str, str], timeout: float = 8.0) -> str | None:
+    port = detect_serial_port(cfg)
+    if port or timeout <= 0:
+        return port
+    deadline = time.monotonic() + timeout
+    print("Waiting for target serial port to enumerate...", flush=True)
+    while time.monotonic() < deadline:
+        time.sleep(0.25)
+        port = detect_serial_port(cfg)
+        if port:
+            return port
     return None

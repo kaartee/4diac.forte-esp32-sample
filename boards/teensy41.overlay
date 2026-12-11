@@ -1,6 +1,11 @@
 #include <zephyr/dt-bindings/pwm/pwm.h>
 
 / {
+	chosen {
+		zephyr,console = &cdc_acm_uart0;
+		zephyr,shell-uart = &cdc_acm_uart0;
+	};
+
 	aliases {
 		/* led0 is already aliased to green_led (Teensy Pin 13 / gpio2 3) in teensy4x.dtsi */
 		sw0 = &user_button0;
@@ -142,80 +147,100 @@
 			nxp,speed = "100-mhz";
 		};
 	};
+	pinmux_adc1: pinmux_adc1 {
+		group0 {
+			pinmux = <&iomuxc_gpio_ad_b1_02_gpio1_io18>, /* A0 / D14 */
+				 <&iomuxc_gpio_ad_b1_03_gpio1_io19>, /* A1 / D15 */
+				 <&iomuxc_gpio_ad_b1_07_gpio1_io23>, /* A2 / D16 */
+				 <&iomuxc_gpio_ad_b1_06_gpio1_io22>, /* A3 / D17 */
+				 <&iomuxc_gpio_ad_b1_01_gpio1_io17>, /* A4 / D18 */
+				 <&iomuxc_gpio_ad_b1_00_gpio1_io16>, /* A5 / D19 */
+				 <&iomuxc_gpio_ad_b1_10_gpio1_io26>, /* A6 / D20 */
+				 <&iomuxc_gpio_ad_b1_11_gpio1_io27>, /* A7 / D21 */
+				 <&iomuxc_gpio_ad_b1_08_gpio1_io24>, /* A8 / D22 */
+				 <&iomuxc_gpio_ad_b1_09_gpio1_io25>; /* A9 / D23 */
+			bias-disable;
+			drive-strength = "disabled";
+			slew-rate = "slow";
+			nxp,speed = "100-mhz";
+		};
+	};
 };
 
 &adc1 {
 	status = "okay";
+	pinctrl-0 = <&pinmux_adc1>;
+	pinctrl-names = "default";
 	#address-cells = <1>;
 	#size-cells = <0>;
 
 	channel@0 {
 		reg = <0>;
 		zephyr,gain = "ADC_GAIN_1";
-		zephyr,reference = "ADC_REF_INTERNAL";
+		zephyr,reference = "ADC_REF_EXTERNAL0";
 		zephyr,acquisition-time = <ADC_ACQ_TIME_DEFAULT>;
 		zephyr,resolution = <12>;
 	};
 	channel@5 {
 		reg = <5>;
 		zephyr,gain = "ADC_GAIN_1";
-		zephyr,reference = "ADC_REF_INTERNAL";
+		zephyr,reference = "ADC_REF_EXTERNAL0";
 		zephyr,acquisition-time = <ADC_ACQ_TIME_DEFAULT>;
 		zephyr,resolution = <12>;
 	};
 	channel@6 {
 		reg = <6>;
 		zephyr,gain = "ADC_GAIN_1";
-		zephyr,reference = "ADC_REF_INTERNAL";
+		zephyr,reference = "ADC_REF_EXTERNAL0";
 		zephyr,acquisition-time = <ADC_ACQ_TIME_DEFAULT>;
 		zephyr,resolution = <12>;
 	};
 	channel@7 {
 		reg = <7>;
 		zephyr,gain = "ADC_GAIN_1";
-		zephyr,reference = "ADC_REF_INTERNAL";
+		zephyr,reference = "ADC_REF_EXTERNAL0";
 		zephyr,acquisition-time = <ADC_ACQ_TIME_DEFAULT>;
 		zephyr,resolution = <12>;
 	};
 	channel@8 {
 		reg = <8>;
 		zephyr,gain = "ADC_GAIN_1";
-		zephyr,reference = "ADC_REF_INTERNAL";
+		zephyr,reference = "ADC_REF_EXTERNAL0";
 		zephyr,acquisition-time = <ADC_ACQ_TIME_DEFAULT>;
 		zephyr,resolution = <12>;
 	};
 	channel@b {
 		reg = <11>;
 		zephyr,gain = "ADC_GAIN_1";
-		zephyr,reference = "ADC_REF_INTERNAL";
+		zephyr,reference = "ADC_REF_EXTERNAL0";
 		zephyr,acquisition-time = <ADC_ACQ_TIME_DEFAULT>;
 		zephyr,resolution = <12>;
 	};
 	channel@c {
 		reg = <12>;
 		zephyr,gain = "ADC_GAIN_1";
-		zephyr,reference = "ADC_REF_INTERNAL";
+		zephyr,reference = "ADC_REF_EXTERNAL0";
 		zephyr,acquisition-time = <ADC_ACQ_TIME_DEFAULT>;
 		zephyr,resolution = <12>;
 	};
 	channel@d {
 		reg = <13>;
 		zephyr,gain = "ADC_GAIN_1";
-		zephyr,reference = "ADC_REF_INTERNAL";
+		zephyr,reference = "ADC_REF_EXTERNAL0";
 		zephyr,acquisition-time = <ADC_ACQ_TIME_DEFAULT>;
 		zephyr,resolution = <12>;
 	};
 	channel@e {
 		reg = <14>;
 		zephyr,gain = "ADC_GAIN_1";
-		zephyr,reference = "ADC_REF_INTERNAL";
+		zephyr,reference = "ADC_REF_EXTERNAL0";
 		zephyr,acquisition-time = <ADC_ACQ_TIME_DEFAULT>;
 		zephyr,resolution = <12>;
 	};
 	channel@f {
 		reg = <15>;
 		zephyr,gain = "ADC_GAIN_1";
-		zephyr,reference = "ADC_REF_INTERNAL";
+		zephyr,reference = "ADC_REF_EXTERNAL0";
 		zephyr,acquisition-time = <ADC_ACQ_TIME_DEFAULT>;
 		zephyr,resolution = <12>;
 	};
@@ -253,16 +278,22 @@
 	status = "okay";
 };
 
+&zephyr_udc0 {
+	cdc_acm_uart0: cdc_acm_uart0 {
+		compatible = "zephyr,cdc-acm-uart";
+	};
+};
+
 &w25q64jvxgim {
 	partitions {
 		compatible = "fixed-partitions";
 		#address-cells = <1>;
 		#size-cells = <1>;
 
-		/* Reserve top 512 KB of 8 MB QSPI flash (0x780000..0x800000) for LittleFS */
-		lfs_partition: partition@780000 {
+		/* Reserve 512 KB below the top 256 KB Teensy 4.1 EEPROM/restore area (0x740000..0x7C0000) */
+		lfs_partition: partition@740000 {
 			label = "lfs_storage";
-			reg = <0x00780000 0x00080000>;
+			reg = <0x00740000 0x00080000>;
 		};
 	};
 };

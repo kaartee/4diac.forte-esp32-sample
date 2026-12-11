@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<FBType Name="ZephyrWDT" Comment="Zephyr RTOS Hardware Watchdog Timer">
-	<Identification Standard="61499-2" Description="Zephyr RTOS Hardware Watchdog Timer">
+<FBType Name="ZephyrWDT" Comment="Zephyr RTOS Hardware Watchdog Timer (singleton, Stop/Kill-safe)">
+	<Identification Standard="61499-2" Description="Zephyr RTOS Hardware Watchdog Timer using devicetree alias watchdog0 (fallback: zephyr,watchdog, wdt0, wdog1). Supports gapless ownership handover when a new ZephyrWDT instance initializes (marking the prior instance Preempted) and automatically disarms or bridges write-once watchdogs (e.g., i.MX RT1062 WDOG1) on resource Stop, Kill, or redeployment.">
 	</Identification>
 	<VersionInfo Version="1.0" Author="Dirk O. Kaar" Date="2026-11-27">
 	</VersionInfo>
@@ -10,7 +10,7 @@
 		<EventInputs>
 			<Event Name="INIT" Type="Event" Comment="Initialize Watchdog Channel">
 				<With Var="QI"/>
-				<With Var="TIMEOUT"/>
+				<With Var="DT"/>
 				<With Var="PAUSE_IN_DEBUG"/>
 			</Event>
 			<Event Name="REQ" Type="Event" Comment="Feed (Kick) Watchdog Timer">
@@ -20,21 +20,24 @@
 		<EventOutputs>
 			<Event Name="INITO" Type="Event" Comment="Initialization Confirm">
 				<With Var="QO"/>
+				<With Var="DT_O"/>
 				<With Var="STATUS"/>
 			</Event>
 			<Event Name="CNF" Type="Event" Comment="Watchdog Feed Confirm">
 				<With Var="QO"/>
+				<With Var="DT_O"/>
 				<With Var="STATUS"/>
 			</Event>
 		</EventOutputs>
 		<InputVars>
-			<VarDeclaration Name="QI" Type="BOOL" Comment="Event Input Qualifier"/>
-			<VarDeclaration Name="TIMEOUT" Type="TIME" Comment="Watchdog Timeout Window" InitialValue="T#2s"/>
+			<VarDeclaration Name="QI" Type="BOOL" Comment="Event input qualifier (TRUE = arm/feed, FALSE = disarm)"/>
+			<VarDeclaration Name="DT" Type="TIME" Comment="Requested watchdog timeout window (at least T#50ms)" InitialValue="T#2s"/>
 			<VarDeclaration Name="PAUSE_IN_DEBUG" Type="BOOL" Comment="Pause Watchdog When CPU Is Halted By Debugger" InitialValue="TRUE"/>
 		</InputVars>
 		<OutputVars>
 			<VarDeclaration Name="QO" Type="BOOL" Comment="Event Output Qualifier"/>
-			<VarDeclaration Name="STATUS" Type="STRING" Comment="Watchdog Status"/>
+			<VarDeclaration Name="DT_O" Type="TIME" Comment="Effective hardware watchdog timeout (reflects latched timeout on write-once WDTs)"/>
+			<VarDeclaration Name="STATUS" Type="STRING" Comment="Status text: OK (ms), LOCKED (ms), Preempted, Disabled, or error reason"/>
 		</OutputVars>
 	</InterfaceList>
 </FBType>

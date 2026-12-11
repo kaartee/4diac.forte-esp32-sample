@@ -8,6 +8,10 @@ project(forte_zephyr_app LANGUAGES C CXX)
 
 target_sources(app PRIVATE src/main.cpp)
 
+if(CONFIG_BOARD_TEENSY41)
+  target_sources(app PRIVATE boards/teensy41_reboot.c)
+endif()
+
 if(CONFIG_SOC_SERIES_ESP32 AND CONFIG_ESP32_REGION_1_NOINIT)
   zephyr_linker_sources(SECTIONS boards/wt32_eth01_dram1.ld)
   target_sources(app PRIVATE boards/esp32_dram1_heap.c)

@@ -65,6 +65,69 @@ def find_storage_offset(zephyr_dts: Path) -> str | None:
     return None
 
 
+def find_teensy_tools_dir() -> Path | None:
+    roots: list[Path] = []
+    if os.name == "nt":
+        local_app_data = os.environ.get("LOCALAPPDATA")
+        if local_app_data:
+            roots.append(Path(local_app_data) / "Arduino15" / "packages" / "teensy" / "tools" / "teensy-tools")
+        for prog_files in (os.environ.get("ProgramFiles(x86)"), os.environ.get("ProgramFiles")):
+            if prog_files:
+                roots.append(Path(prog_files) / "Arduino" / "hardware" / "tools")
+    else:
+        roots.append(Path.home() / ".arduino15" / "packages" / "teensy" / "tools" / "teensy-tools")
+        roots.append(Path.home() / "Library" / "Arduino15" / "packages" / "teensy" / "tools" / "teensy-tools")
+
+    exe_name = "teensy_post_compile.exe" if os.name == "nt" else "teensy_post_compile"
+    for root in roots:
+        if not root.is_dir():
+            continue
+        matches = sorted(root.rglob(exe_name), reverse=True)
+        if matches:
+            return matches[0].parent
+    return None
+
+
+def trigger_teensy_bootloader(port: str | None) -> None:
+    if not port:
+        return
+    try:
+        import serial
+        ser = serial.Serial()
+        ser.port = port
+        ser.baudrate = 1200
+        ser.timeout = 0.05
+        ser.open()
+        ser.close()
+        time.sleep(0.4)
+    except Exception:
+        pass
+
+
+def flash_teensy(hex_path: Path, board_name: str, port: str | None = None) -> int:
+    trigger_teensy_bootloader(port)
+    tools_dir = find_teensy_tools_dir()
+    if tools_dir is None:
+        print(
+            "Error: Teensy tools (teensy_post_compile) not found in Arduino15 packages.",
+            file=sys.stderr,
+        )
+        return 1
+
+    post_compile = tools_dir / ("teensy_post_compile.exe" if os.name == "nt" else "teensy_post_compile")
+    teensy_board = "TEENSY40" if "teensy40" in board_name.lower() else "TEENSY41"
+    cmd = [
+        str(post_compile),
+        f"-file={hex_path.stem}",
+        f"-path={hex_path.parent.resolve()}",
+        f"-tools={tools_dir.resolve()}",
+        f"-board={teensy_board}",
+        "-reboot",
+    ]
+    print("Press the Program button on your Teensy board if it does not reboot automatically...")
+    return subprocess.call(cmd)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="Flash Zephyr firmware and LittleFS image")
     ap.add_argument("build_dir", nargs="?", default=None, help="Build directory path")
@@ -95,6 +158,19 @@ def main() -> int:
     env = os.environ.copy()
     if is_esp32:
         env.setdefault("ESPTOOL_CONNECT_ATTEMPTS", "10")
+
+    board_name = cfg.get("CONFIG_BOARD", "")
+    if "teensy" in board_name.lower():
+        if args.rebuild:
+            rc = subprocess.call(["west", "build", "-d", str(build_dir)], env=env)
+            if rc != 0:
+                return rc
+        merged_hex = app_dir / "zephyr" / "zephyr_with_lfs.hex"
+        hex_path = merged_hex if (not args.no_lfs and merged_hex.is_file()) else (app_dir / "zephyr" / "zephyr.hex")
+        if not hex_path.is_file():
+            print(f"Error: HEX image not found at {hex_path}", file=sys.stderr)
+            return 1
+        return flash_teensy(hex_path, board_name, port or detect_serial_port(cfg))
 
     west_cmd = ["west", "flash", "-d", str(build_dir)]
     if not args.rebuild and "--no-rebuild" not in extra:

@@ -16,6 +16,7 @@ import time
 
 from zephyr_board_utils import (
     detect_serial_port,
+    wait_for_serial_port,
     find_app_build_dir,
     parse_config,
     release_port_lines,
@@ -72,7 +73,7 @@ def main() -> int:
         is_esp32 = not args.no_esp32
     baud = args.baud
 
-    port = args.port or detect_serial_port(cfg)
+    port = args.port or wait_for_serial_port(cfg)
     if not port:
         print("Error: could not auto-detect serial port; pass -p <PORT>.", file=sys.stderr)
         return 1
@@ -88,7 +89,7 @@ def main() -> int:
 
     elf_info = f" (ELF: {app_dir / 'zephyr' / 'zephyr.elf'})" if app_dir is not None else ""
     print(f"Monitoring {port} @ {baud} baud{elf_info}")
-    print("Press Ctrl+C to exit monitor (Ctrl+R to reset target).")
+    print("Press Ctrl+] or Ctrl+C to exit monitor (Ctrl+R to reset target).")
 
     ser = serial.Serial()
     ser.port = port
@@ -97,6 +98,8 @@ def main() -> int:
     if is_esp32:
         ser.dtr = False
         ser.rts = False
+    else:
+        ser.dtr = True
     ser.open()
 
     stop_event = threading.Event()
@@ -125,6 +128,12 @@ def main() -> int:
             while True:
                 if msvcrt.kbhit():
                     ch = msvcrt.getch()
+                    if ch == b"\x1d":  # Ctrl+]
+                        stop_event.set()
+                        break
+                    if ch and ch[0] == 29:
+                        stop_event.set()
+                        break
                     if ch == b"\x03":  # Ctrl+C
                         break
                     if ch == b"\x12":  # Ctrl+R
@@ -153,7 +162,13 @@ def main() -> int:
                     r, _, _ = select.select([fd], [], [], 0.05)
                     if r:
                         ch = os.read(fd, 1)
+                        if ch and ch[0] == 29:
+                            stop_event.set()
+                            break
                         if ch == b"\x03":
+                            break
+                        if ch and ch[0] == 29:
+                            stop_event.set()
                             break
                         if ch == b"\x12":
                             sys.stdout.write("\r\n[Resetting target...]\r\n")
